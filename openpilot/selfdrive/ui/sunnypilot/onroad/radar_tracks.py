@@ -27,7 +27,7 @@ class ProjectedRadarTrack:
   x: float
   y: float
   radius: float
-  color: object
+  color: rl.Color
   source_index: int
   camera_object: bool
   track_id: int
