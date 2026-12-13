@@ -12,6 +12,7 @@ from openpilot.system.ui.lib.application import gui_app
 from openpilot.system.ui.lib.polygon import Gradient, draw_polygon
 
 from openpilot.selfdrive.ui.sunnypilot.mici.onroad.model_renderer import LANE_LINE_COLORS_SP, ModelRendererSP
+from openpilot.selfdrive.ui.sunnypilot.onroad.radar_tracks import radar_lead_track_colors
 
 LEAD_BAR_LENGTH = 10.0  # px
 LEAD_BAR_WIDTH = 1.8  # m
@@ -138,7 +139,8 @@ class ModelRenderer(BaseModelRenderer, ModelRendererSP):
 
     # Update model data when needed
     model_updated = sm.updated['modelV2']
-    if model_updated or sm.updated['radarState'] or self._transform_dirty:
+    transform_updated = self._transform_dirty
+    if model_updated or sm.updated['radarState'] or transform_updated:
       if model_updated:
         self._update_raw_points(model)
 
@@ -155,6 +157,20 @@ class ModelRenderer(BaseModelRenderer, ModelRendererSP):
       self._draw_lane_lines()
       self._draw_path()
       self.blendful.draw(self._rect)
+
+    if ui_state.draw_radar_tracks and sm.valid['radarTracks'] and ui_state.received_since_started("radarTracks"):
+      if (sm.updated['radarTracks'] or sm.updated['extrinsicsCalibration'] or transform_updated or
+          not self.radar_tracks.projection_initialized):
+        self.radar_tracks.update_radar_tracks(
+          sm['radarTracks'], self._map_to_screen, self._path_offset_z,
+        )
+      highlighted_tracks = radar_lead_track_colors(radar_state) if render_lead_indicator else {}
+      self.radar_tracks.draw_cached_radar_tracks(
+        screen_offset=(self._rect.x, self._rect.y),
+        highlighted_tracks=highlighted_tracks,
+      )
+    else:
+      self.radar_tracks.clear_projection()
 
     if render_lead_indicator:
       self._update_lead_bars(sm)

@@ -28,9 +28,13 @@ class DrivingLayoutMici(NavScroller):
     enable_openpilot = BigParamControl("enable sunnypilot", "OpenpilotEnabledToggle", toggle_callback=restart_needed_callback,
                                        description="Enable to use sunnypilot driver assistance.\n" +
                                                    "Disable to use your car's stock driver assistance.")
+    radar_tracks = BigMultiParamToggle("radar tracks", "RadarTracks", ["off", "lead only", "full radar"])
+    draw_radar_tracks = BigParamControl("draw radar tracks", "DrawRadarTracks")
 
-
+    self._radar_tracks = radar_tracks
     self._scroller.add_widgets([
+      radar_tracks,
+      draw_radar_tracks,
       self._personality_toggle,
       self._initial_cruise_speed,
       always_on_dm_toggle,
@@ -40,6 +44,7 @@ class DrivingLayoutMici(NavScroller):
 
     # Toggle lists
     self._refresh_toggles = (
+      ("DrawRadarTracks", draw_radar_tracks),
       ("IsLdwEnabled", ldw_toggle),
       ("AlwaysOnDM", always_on_dm_toggle),
       ("OpenpilotEnabledToggle", enable_openpilot),
@@ -70,6 +75,8 @@ class DrivingLayoutMici(NavScroller):
   def _update_toggles(self):
     ui_state.update_params()
     self._initial_cruise_speed.refresh()
+    radar_mode = ui_state.params.get("RadarTracks", return_default=True)
+    self._radar_tracks.set_value(self._radar_tracks._options[radar_mode])
 
     if ui_state.CP is not None:
       self._personality_toggle.set_visible(ui_state.has_longitudinal_control)
