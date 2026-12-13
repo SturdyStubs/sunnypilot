@@ -20,9 +20,9 @@ class SettingsLayout(NavScroller):
     super().__init__()
     self._params = Params()
 
-    driving_panel = DrivingLayoutMici()
+    self._driving_panel = DrivingLayoutMici()
     driving_btn = SettingsBigButton("driving", "", gui_app.texture("icons_mici/wheel.png", 64, 64))
-    driving_btn.set_click_callback(lambda: gui_app.push_widget(driving_panel))
+    driving_btn.set_click_callback(lambda: gui_app.push_widget(self._driving_panel))
 
     network_panel = NetworkLayoutMici()
     network_btn = SettingsBigButton("network", "", gui_app.texture("icons_mici/settings/network/wifi_strength_full.png", 76, 56))
@@ -72,3 +72,8 @@ class SettingsLayout(NavScroller):
   def _on_pairing_shown(self):
     self.set_visible(True)
     self._device_panel.scroll_to_pairing()
+
+  def open_driving(self) -> None:
+    if not gui_app.widget_in_stack(self):
+      gui_app.push_widget(self)
+    gui_app.push_widget(self._driving_panel)
