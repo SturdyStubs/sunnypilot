@@ -17,6 +17,7 @@ from opendbc.car.can_definitions import CanData, CanRecvCallable, CanSendCallabl
 from opendbc.car.carlog import carlog
 from opendbc.car.fw_versions import ObdCallback
 from opendbc.car.car_helpers import get_car, interfaces
+from opendbc.car.hyundai.radar_interface import RadarInterface as HyundaiRadarInterface
 from opendbc.car.interfaces import CarInterfaceBase, RadarInterfaceBase
 from openpilot.selfdrive.pandad import can_capnp_to_list, can_list_to_can_capnp
 from openpilot.selfdrive.car.cruise import VCruiseHelper
@@ -225,7 +226,7 @@ class Car:
     return CS, CS_SP, RD
 
   def _update_radar_tracks(self) -> None:
-    if self.CP.brand != "hyundai" or self.radar_tracks == self._applied_radar_tracks:
+    if self.CP.brand != "hyundai" or not isinstance(self.RI, HyundaiRadarInterface) or self.radar_tracks == self._applied_radar_tracks:
       return
 
     if self.RI.set_radar_mode(self.radar_tracks):
